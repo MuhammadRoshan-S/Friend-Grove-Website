@@ -66,6 +66,19 @@ export function ScrollCinemaReveal({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  const resetVideoToStart = useCallback((video: HTMLVideoElement | null) => {
+    if (!video) return;
+    try {
+      if (video.readyState >= 1 && video.currentTime !== 0) {
+        video.currentTime = 0;
+      }
+    } catch {
+      // Ignore seek attempts before metadata is ready on iOS Safari
+    }
+    setCurrentTime(0);
+    setHasEnded(false);
+  }, []);
+
   // Configure inline playback attributes & unlock unmuted audio on first user gesture anywhere
   useEffect(() => {
     const video = videoRef.current;
@@ -94,6 +107,7 @@ export function ScrollCinemaReveal({
             setIsMuted(false);
             if (!inActiveZoneRef.current) {
               video.pause();
+              resetVideoToStart(video);
             }
           })
           .catch(() => {
@@ -116,7 +130,7 @@ export function ScrollCinemaReveal({
     return () => {
       events.forEach((evt) => window.removeEventListener(evt, unlockAudioOnFirstGesture));
     };
-  }, []);
+  }, [resetVideoToStart]);
 
   // Smooth frame-rate-independent damped scroll loop + auto-play (audio ON by default)
   useEffect(() => {
@@ -156,11 +170,12 @@ export function ScrollCinemaReveal({
       }
 
       const video = videoRef.current;
-      const shouldPlay = next >= 0.22 && next <= 0.78;
+      const shouldPlay = next >= 0.25 && next <= 0.75;
       if (shouldPlay && !inActiveZoneRef.current) {
         inActiveZoneRef.current = true;
-        if (video && !userPausedRef.current && video.paused) {
-          if (video.ended) video.currentTime = 0;
+        userPausedRef.current = false;
+        if (video) {
+          resetVideoToStart(video);
           video.muted = userMutedRef.current;
           setIsMuted(userMutedRef.current);
           const p = video.play();
@@ -178,12 +193,15 @@ export function ScrollCinemaReveal({
         inActiveZoneRef.current = false;
         userPausedRef.current = false;
         setControlsVisible(false);
-        if (video && !video.paused) {
-          video.pause();
+        if (video) {
+          if (!video.paused) {
+            video.pause();
+          }
+          resetVideoToStart(video);
         }
       }
 
-      const immersive = next >= 0.25 && next <= 0.75;
+      const immersive = shouldPlay;
       if (immersive !== lastImmersiveRef.current) {
         lastImmersiveRef.current = immersive;
         onImmersiveChange(immersive);
@@ -203,7 +221,7 @@ export function ScrollCinemaReveal({
       window.removeEventListener('resize', readTarget);
       onImmersiveChange(false);
     };
-  }, [onImmersiveChange]);
+  }, [onImmersiveChange, resetVideoToStart]);
 
   // Sync video state events
   useEffect(() => {
@@ -333,6 +351,12 @@ export function ScrollCinemaReveal({
   const handleContinueDown = (e: React.MouseEvent) => {
     e.stopPropagation();
     setControlsVisible(false);
+    userPausedRef.current = false;
+    const video = videoRef.current;
+    if (video) {
+      if (!video.paused) video.pause();
+      resetVideoToStart(video);
+    }
     const spaces = document.getElementById('spaces');
     spaces?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };

@@ -242,6 +242,7 @@ input:focus-visible {
 .brand-mark img {
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--brass-line-strong);
@@ -384,9 +385,11 @@ input:focus-visible {
 
 /* Centerpiece 3D Forged Brass Launch Medallion */
 .medallion-hero-wrap {
+  --hero-medallion-size: clamp(232px, 34svh, 316px);
   position: relative;
-  width: clamp(232px, 34svh, 316px);
-  aspect-ratio: 1;
+  width: var(--hero-medallion-size);
+  height: var(--hero-medallion-size);
+  aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -548,11 +551,13 @@ input:focus-visible {
 
 /* Subtle concentric studio drafting light rings around the approaching iPhone */
 .iphone-light-rings {
+  --ring-size: min(560px, 108vw);
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(560px, 108vw);
-  aspect-ratio: 1;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   border: 1px dashed rgba(214, 177, 94, 0.22);
   box-shadow: inset 0 0 80px rgba(214, 177, 94, 0.08);
@@ -1593,14 +1598,17 @@ input:focus-visible {
 }
 
 .gift-thumb {
+  position: relative;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 1 / 1;
   border-radius: 10px;
   overflow: hidden;
   margin-bottom: 0.55rem;
 }
 
 .gift-thumb img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1885,8 +1893,12 @@ input:focus-visible {
 }
 
 .vault-reticle-outer {
-  width: min(100%, 340px);
-  aspect-ratio: 1;
+  --vault-size: min(calc(100vw - 2.5rem), 340px);
+  position: relative;
+  width: var(--vault-size);
+  height: var(--vault-size);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1px dashed rgba(214, 177, 94, 0.34);
   display: flex;
@@ -1897,19 +1909,23 @@ input:focus-visible {
 }
 
 .vault-reticle-inner {
+  position: relative;
   width: 100%;
   height: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   border: 1px solid var(--brass-line);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 22px;
 }
 
 .vault-medallion-img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 22px;
+  width: calc(100% - 44px);
+  height: calc(100% - 44px);
+  max-width: none;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.75);
@@ -2018,6 +2034,7 @@ input:focus-visible {
 .qr-medallion {
   width: 112px;
   height: 112px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid var(--brass-line-strong);
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
@@ -2077,6 +2094,7 @@ input:focus-visible {
 .footer-medallion {
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--brass-line-strong);
@@ -2277,7 +2295,9 @@ input:focus-visible {
     inset: 70px 10px 12px;
   }
   .medallion-hero-wrap {
-    width: clamp(204px, 56vw, 246px);
+    --hero-medallion-size: clamp(204px, 56vw, 246px);
+    width: var(--hero-medallion-size);
+    height: var(--hero-medallion-size);
   }
   .monolith-cta-row {
     width: 100%;

@@ -27,7 +27,14 @@ export function CinemaModal({ open, startTime, onClose }: CinemaModalProps) {
 
     return () => {
       window.removeEventListener('keydown', handleKey);
-      video?.pause();
+      if (video) {
+        video.pause();
+        try {
+          if (video.readyState >= 1) video.currentTime = 0;
+        } catch {
+          // ignore
+        }
+      }
     };
   }, [open, startTime, onClose]);
 
